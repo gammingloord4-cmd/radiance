@@ -6,9 +6,6 @@ name: Refresh embedded fronted.yaml.gz
 # that here so a fresh install bootstrap doesn't fall back to a stale copy.
 
 on:
-  schedule:
-    # Run a few hours after the upstream daily commit (~00:15 UTC).
-    - cron: "30 4 * * *"
   workflow_dispatch:
 
 permissions:

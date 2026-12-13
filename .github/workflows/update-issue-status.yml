@@ -1,9 +1,7 @@
 name: Update Linked Issue Status
 
 on:
-  pull_request:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   update-issue-status:

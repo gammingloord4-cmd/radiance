@@ -2,22 +2,6 @@ name: Windows legacy identity migration
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, refactor]
-  pull_request:
-    paths:
-      - "common/legacymigration/**"
-      - "common/fileperm/**"
-      - "common/atomicfile/**"
-      - "internal/dirsecurity/**"
-      - "common/settings/**"
-      - "backend/**"
-      - "account/**"
-      - "ipc/**"
-      - "cmd/lanternd/**"
-      - "go.mod"
-      - "go.sum"
-      - ".github/workflows/windows-legacy-migration.yml"
 
 permissions:
   contents: read

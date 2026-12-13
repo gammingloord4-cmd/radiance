@@ -6,8 +6,6 @@ name: iOS memory
 # a pull request "ios-memory", or dispatch it with the refs to compare. A
 # dispatch with head_only measures the head alone.
 on:
-  pull_request:
-    types: [labeled, synchronize]
   workflow_dispatch:
     inputs:
       base:

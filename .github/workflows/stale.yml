@@ -1,8 +1,6 @@
 name: Stale Bot
 
 on:
-  schedule:
-    - cron: "0 9 * * 1-5"
   workflow_dispatch:
     inputs:
       stale_days:
