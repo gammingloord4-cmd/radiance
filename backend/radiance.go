@@ -1089,6 +1089,23 @@ func (r *LocalBackend) PatchSettings(updates settings.Settings) error {
 			return fmt.Errorf("invalid %s: want a bool, got %T", settings.ProxyOnlyKey, v)
 		}
 	}
+	if v, ok := diff[settings.ProxyPortKey]; ok {
+		var port int
+		switch n := v.(type) {
+		case float64:
+			if n != float64(int(n)) {
+				return fmt.Errorf("invalid %s: want an integer port, got %v", settings.ProxyPortKey, v)
+			}
+			port = int(n)
+		case int:
+			port = n
+		default:
+			return fmt.Errorf("invalid %s: want an integer, got %T", settings.ProxyPortKey, v)
+		}
+		if port != 0 && (port < 1024 || port > 65535) {
+			return fmt.Errorf("invalid %s: port %d must be 0 or between 1024 and 65535", settings.ProxyPortKey, port)
+		}
+	}
 	// An explicit peer toggle is applied whether or not it changes the stored
 	// value, and before any other handler: the stored value can lag the
 	// runtime (a peer that stopped itself, or an "on" still starting), and
@@ -1223,15 +1240,16 @@ func (r *LocalBackend) maybeRestartVPN(updates settings.Settings) error {
 	_, smartRoutingChanged := updates[settings.SmartRoutingKey]
 	_, skipDirectChanged := updates[settings.SmartRoutingSkipDirectKey]
 	_, proxyOnlyChanged := updates[settings.ProxyOnlyKey]
+	_, proxyPortChanged := updates[settings.ProxyPortKey]
 	skipDirectChanged = skipDirectChanged && settings.GetBool(settings.SmartRoutingKey)
-	if (adBlockChanged || smartRoutingChanged || skipDirectChanged || proxyOnlyChanged) && r.vpnClient.Status() == vpn.Connected {
+	if (adBlockChanged || smartRoutingChanged || skipDirectChanged || proxyOnlyChanged || proxyPortChanged) && r.vpnClient.Status() == vpn.Connected {
 		slog.Info("Restarting VPN to apply new settings", "ad_block_changed", adBlockChanged,
 			"smart_routing_changed", smartRoutingChanged, "skip_direct_changed", skipDirectChanged,
-			"proxy_only_changed", proxyOnlyChanged)
+			"proxy_only_changed", proxyOnlyChanged, "proxy_port_changed", proxyPortChanged)
 		if err := r.RestartVPN(); err != nil {
 			return fmt.Errorf(
-				"failed to restart VPN (ad_block_changed=%v, smart_routing_changed=%v, skip_direct_changed=%v, proxy_only_changed=%v): %w",
-				adBlockChanged, smartRoutingChanged, skipDirectChanged, proxyOnlyChanged, err,
+				"failed to restart VPN (ad_block_changed=%v, smart_routing_changed=%v, skip_direct_changed=%v, proxy_only_changed=%v, proxy_port_changed=%v): %w",
+				adBlockChanged, smartRoutingChanged, skipDirectChanged, proxyOnlyChanged, proxyPortChanged, err,
 			)
 		}
 	}
@@ -2213,6 +2231,7 @@ func (r *LocalBackend) getBoxOptions() vpn.BoxOptions {
 	bOptions := vpn.BoxOptions{
 		BasePath:  settings.GetString(settings.DataPathKey),
 		ProxyOnly: settings.GetBool(settings.ProxyOnlyKey),
+		ProxyPort: settings.ProxyPort(),
 	}
 	if cfg != nil {
 		bOptions.Options = cfg.Options

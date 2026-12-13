@@ -1008,6 +1008,7 @@ func (s *localapi) settingsHandler(w http.ResponseWriter, r *http.Request) {
 					settings.SmartRoutingKey, settings.SplitTunnelKey, settings.SplitTunnelPolicyKey,
 					settings.AdBlockKey, settings.ProxylessKey, settings.SmartRoutingSkipDirectKey, settings.AutoConnectKey, settings.PeerShareEnabledKey,
 					settings.PeerManualPortKey, settings.PeerServePoolKey, settings.UnboundedKey,
+					settings.ProxyOnlyKey, settings.ProxyPortKey,
 					settings.LogLevelKey, settings.SendLogsToSigNozKey:
 				default:
 					http.Error(w, "permission denied", http.StatusForbidden)

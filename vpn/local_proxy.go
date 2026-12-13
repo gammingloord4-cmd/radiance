@@ -60,7 +60,7 @@ func (t *tunnel) bindLocalProxy(tag string) (netip.AddrPort, error) {
 	box := t.boxInstance
 	logger := box.LogFactory().NewLogger("inbound/" + C.TypeMixed + "[" + tag + "]")
 	if tag == tunnelProxyInboundTag && settings.GetBool(settings.ProxyOnlyKey) {
-		preferredPort := uint16(14986)
+		preferredPort := settings.ProxyPort()
 		in := localProxyInbound(tag, preferredPort)
 		if err := box.Inbound().Create(t.ctx, box.Router(), logger, tag, in.Type, in.Options); err == nil {
 			return netip.AddrPortFrom(localProxyLoopback, preferredPort), nil

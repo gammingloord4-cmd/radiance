@@ -115,6 +115,8 @@ type BoxOptions struct {
 	// ProxyOnly omits the TUN inbound so only the local HTTP/SOCKS5 proxy
 	// listeners run without routing all system traffic.
 	ProxyOnly bool `json:"proxy_only,omitempty"`
+	// ProxyPort overrides the local HTTP/SOCKS5 tunnel proxy port when > 0.
+	ProxyPort uint16 `json:"proxy_port,omitempty"`
 
 	// personalProxyRooms reports whether a rooms consumer may reach the
 	// friend InitialServer selects; the VPN client sets it.
@@ -367,6 +369,15 @@ func buildOptions(bOptions BoxOptions) (O.Options, string, error) {
 	slog.Log(nil, log.LevelTrace, "Starting buildOptions", "path", bOptions.BasePath)
 
 	opts := baseOpts(bOptions.BasePath)
+	if bOptions.ProxyPort > 0 {
+		for i := range opts.Inbounds {
+			if opts.Inbounds[i].Tag == tunnelProxyInboundTag {
+				if mixedOpts, ok := opts.Inbounds[i].Options.(*O.HTTPMixedInboundOptions); ok {
+					mixedOpts.ListenPort = bOptions.ProxyPort
+				}
+			}
+		}
+	}
 	if bOptions.ProxyOnly {
 		opts.Inbounds = slices.DeleteFunc(opts.Inbounds, func(in O.Inbound) bool {
 			return in.Type == C.TypeTun

@@ -76,9 +76,15 @@ const (
 	// SmartRoutingSkipDirectKey drops the server's smart-routing rules that
 	// send sites only direct. It applies only with smart routing on.
 	SmartRoutingSkipDirectKey _key = "smart_routing_skip_direct" // bool
-	// ProxyOnlyKey disables the TUN virtual interface on desktop so only the
-	// local HTTP/SOCKS5 proxy (127.0.0.1:14986) is started.
+	// ProxyOnlyKey disables the TUN virtual interface on desktop/Android so only
+	// the local HTTP/SOCKS5 proxy is started.
 	ProxyOnlyKey _key = "proxy_only" // bool
+	// ProxyPortKey is the custom TCP port for the local HTTP/SOCKS5 proxy
+	// (0 = default 14986; 1024..65535 = custom port).
+	ProxyPortKey _key = "proxy_port" // int
+
+	// DefaultProxyPort is the default local HTTP/SOCKS5 proxy port.
+	DefaultProxyPort = 14986
 	AutoConnectKey            _key = "auto_connect"              // bool
 	PeerShareEnabledKey       _key = "peer_share_enabled"        // bool
 	// PeerManualPortKey is the TCP port number the user has manually
@@ -408,6 +414,14 @@ func PeerServesPool() bool {
 
 func GetInt(key _key) int {
 	return snapshot().Int(key.String())
+}
+
+// ProxyPort returns the configured local proxy port, or DefaultProxyPort when unset or out of range.
+func ProxyPort() uint16 {
+	if p := GetInt(ProxyPortKey); p >= 1024 && p <= 65535 {
+		return uint16(p)
+	}
+	return DefaultProxyPort
 }
 
 func GetInt64(key _key) int64 {
