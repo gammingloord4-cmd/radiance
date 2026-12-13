@@ -372,9 +372,10 @@ func buildOptions(bOptions BoxOptions) (O.Options, string, error) {
 			return in.Type == C.TypeTun
 		})
 		for i := range opts.Route.Rules {
-			if opts.Route.Rules[i].Action == C.RuleActionTypeSniff &&
-				slices.Contains(opts.Route.Rules[i].RawDefaultRule.Inbound, inboundTag) {
-				opts.Route.Rules[i].RawDefaultRule.Inbound = []string{tunnelProxyInboundTag}
+			if opts.Route.Rules[i].Type == C.RuleTypeDefault &&
+				opts.Route.Rules[i].DefaultOptions.RuleAction.Action == C.RuleActionTypeSniff &&
+				slices.Contains(opts.Route.Rules[i].DefaultOptions.RawDefaultRule.Inbound, inboundTag) {
+				opts.Route.Rules[i].DefaultOptions.RawDefaultRule.Inbound = []string{tunnelProxyInboundTag}
 			}
 		}
 		slog.Info("Proxy-only mode enabled: TUN inbound omitted, local proxy active")

@@ -12,6 +12,7 @@ import (
 	"github.com/sagernet/sing/common/json/badoption"
 
 	"github.com/getlantern/radiance/bypass"
+	"github.com/getlantern/radiance/common/settings"
 	"github.com/getlantern/radiance/internal/localproxy"
 )
 
@@ -58,7 +59,7 @@ func (t *tunnel) bindLocalProxy(tag string) (netip.AddrPort, error) {
 	)
 	box := t.boxInstance
 	logger := box.LogFactory().NewLogger("inbound/" + C.TypeMixed + "[" + tag + "]")
-	if tag == tunnelProxyInboundTag {
+	if tag == tunnelProxyInboundTag && settings.GetBool(settings.ProxyOnlyKey) {
 		preferredPort := uint16(14986)
 		in := localProxyInbound(tag, preferredPort)
 		if err := box.Inbound().Create(t.ctx, box.Router(), logger, tag, in.Type, in.Options); err == nil {
